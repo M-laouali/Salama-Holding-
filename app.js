@@ -1194,7 +1194,7 @@ document.addEventListener('click', function (e) {
     wipeAll(); return;
   }
   if (a === 'pick') {
-    var d = baseDb(b.dataset.key); makeDemo(d); addActivity(d); toast('Modèle « ' + PRESETS[b.dataset.key].title + ' » prêt, avec des exemples.'); return;
+    var d = baseDb(b.dataset.key); addActivity(d); toast('Modèle « ' + PRESETS[b.dataset.key].title + ' » prêt. Tout est à zéro : ajoute tes points de vente.'); return;
   }
   if (a === 'pin-save') {
     var cur = $('#pin-cur') ? $('#pin-cur').value : '', n1 = $('#pin-new').value, n2 = $('#pin-new2').value;
