@@ -1,0 +1,17 @@
+{
+  "name": "Gestion des ventes",
+  "short_name": "Mes ventes",
+  "description": "Gestion des ventes par point de vente, marge, commissions et coûts, hors ligne.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071a1f",
+  "theme_color": "#071a1f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
