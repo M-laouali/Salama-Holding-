@@ -1,6 +1,6 @@
 // Service worker : met l'appli en cache pour qu'elle s'ouvre sans internet.
 // Changer V quand les fichiers de l'appli sont modifiés.
-const V = 'salama-ventes-v10';
+const V = 'salama-ventes-v11';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon.svg', 'pdf.min.js', 'pdf.worker.min.js', 'pdf-lib.min.js'];
 
 self.addEventListener('install', e => {
