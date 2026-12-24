@@ -434,7 +434,7 @@ function viewHome() {
     var s = x.s, pct = M('stock') ? (s.dep ? s.sold / s.dep * 100 : 0) : (t.ca ? s.ca / t.ca * 100 : 0);
     pct = Math.max(0, Math.min(100, pct));
     var badge = '';
-    if (M('stock')) badge = s.amtOnly && !s.soldOut ? '<span class="pill">montants versés · stock non suivi</span>' : !s.soldOut ? '<span class="pill">' + fnum(s.stock) + ' en vente</span>' : s.missing > 0 ? '<span class="pill warn">' + fnum(s.missing) + ' manquants · ' + fmt(s.missingValue) + '</span>' : s.missing < 0 ? '<span class="pill bad">Écart ' + fnum(s.missing) + '</span>' : '<span class="pill ok">Stock vendu · complet</span>';
+    if (M('stock')) badge = s.amtOnly && !s.soldOut ? '<span class="pill">montants notés · stock non suivi</span>' : !s.soldOut ? '<span class="pill">' + fnum(s.stock) + ' en vente</span>' : s.missing > 0 ? '<span class="pill warn">' + fnum(s.missing) + ' manquants · ' + fmt(s.missingValue) + '</span>' : s.missing < 0 ? '<span class="pill bad">Écart ' + fnum(s.missing) + '</span>' : '<span class="pill ok">Stock vendu · complet</span>';
     var sub = (x.p.seller ? esc(x.p.seller) : esc(L('seller')) + ' non renseigné') + (M('commission') ? ' · ' + commLabel(x.p) : '');
     return '<article class="card tilt pcard" data-act="goto-point" data-id="' + x.p.id + '" tabindex="0">' +
       '<div class="ring"><svg viewBox="0 0 56 56"><circle class="bg" cx="28" cy="28" r="22"/><circle class="fg" cx="28" cy="28" r="22" style="stroke-dasharray:' + (pct * 1.382).toFixed(1) + ' 138.2"/></svg><em>' + Math.round(pct) + '%</em></div>' +
@@ -475,8 +475,8 @@ function previewHTML() {
   }
   if (tab === 'sale' && f.amountOnly) {
     var am = parseFloat(f.amount) || 0, pp = pointOf(f.pointId);
-    if (!am) return { t: 'Entre le montant que le vendeur t\'a versé. Les tickets qu\'il garde ne sont pas comptés.' };
-    var tt = 'Montant versé : <b>' + fmt(am) + '</b>';
+    if (!am) return { t: 'Choisis la catégorie et entre le montant vendu. Les tickets que le vendeur garde ne sont pas comptés.' };
+    var tt = nm + ' · montant vendu : <b>' + fmt(am) + '</b>' + (pr > 0 ? '<br><span class="small mute">Soit environ ' + fnum(Math.round(am / pr)) + ' tickets à ' + fmt(pr) + '</span>' : '');
     if (M('commission') && pp) { if (pp.mode === 'fixed') tt += '<br><span class="small mute">Commission à l\'unité : non calculée sur un montant seul.</span>'; else { var cc = am * pp.value / 100; tt += '<br><span class="small mute">Commission du vendeur (' + pp.value + ' %) : ' + fmt(cc) + ' · reste pour toi : ' + fmt(am - cc) + '</span>'; } }
     return { t: tt };
   }
@@ -525,7 +525,7 @@ function entryItem(x) {
   var coll = collOfEntry(x), it = itemOf(x.itemId), main, monthly = false;
   if (coll === 'costs') { var ct = catOf(x.catId); monthly = ct && ct.freq === 'month'; main = '<b>' + fmt(x.amount) + '</b> · ' + esc(ct ? ct.name : '?') + (monthly ? ' · ' + monthLabel(x.date) : ''); }
   else if (coll === 'payments') main = '<b>' + fmt(x.amount) + '</b> reçus de ' + esc(x.client);
-  else if (coll === 'sales' && x.amountOnly) main = '<b>' + fmt(x.amount) + '</b> versés <span class="pill">quantité non suivie</span>';
+  else if (coll === 'sales' && x.amountOnly) main = '<b>' + fmt(x.amount) + '</b> · ' + esc(it ? it.name : '?') + ' <span class="pill">montant seul</span>';
   else if (coll === 'sales') main = '<b>' + fnum(x.qty) + ' × ' + esc(it ? it.name : '?') + ' = ' + fmt(x.qty * price(x.itemId)) + '</b>' + (x.credit ? ' <span class="pill warn">crédit · ' + esc(x.client || '?') + '</span>' : '') + (x.soldOut ? ' <span class="pill warn">stock épuisé</span>' : '');
   else if (coll === 'deposits') main = '<b>' + fnum(x.qty) + ' × ' + esc(it ? it.name : '?') + '</b>' + (M('lots') ? ' · ' + esc(L('production').toLowerCase()) + ' ' + fmt(prodCost(x.qty, x.itemId)) : '');
   else main = '<b>' + fnum(x.qty) + '</b> ' + esc(it ? it.name : '?') + ' · ' + esc(x.kind);
@@ -592,9 +592,9 @@ function viewEntry() {
     h += '<div class="row2"><div class="field"><label for="f-date">Date</label><input type="date" id="f-date" name="date" value="' + esc(f.date) + '" required></div>' +
       '<div class="field"><label for="f-point">' + esc(L('point')) + '</label><select id="f-point" name="pointId">' + optionsPoints(f.pointId) + '</select></div></div>';
     var ao = tab === 'sale' && !!f.amountOnly;
-    if (tab === 'sale') h += '<label class="check"><input type="checkbox" id="f-amountOnly" name="amountOnly"' + (ao ? ' checked' : '') + '><span>Je note seulement le montant versé (je ne sais pas combien de tickets il lui reste)</span></label>';
-    if (ao) h += '<div class="field"><label for="f-amount">Montant versé par le ' + esc(L('seller').toLowerCase()) + ' (F)</label><input type="number" inputmode="decimal" min="1" step="any" id="f-amount" name="amount" value="' + esc(f.amount) + '" placeholder="0" required></div>';
-    else h += '<div class="field"><label for="f-item">' + esc(L('item')) + '</label><select id="f-item" name="itemId">' + optionsItems(f.itemId) + '</select></div>';
+    if (tab === 'sale') h += '<label class="check"><input type="checkbox" id="f-amountOnly" name="amountOnly"' + (ao ? ' checked' : '') + '><span>Je note seulement le montant vendu, par catégorie (sans la quantité)</span></label>';
+    h += '<div class="field"><label for="f-item">' + (ao ? 'Catégorie de ticket' : esc(L('item'))) + '</label><select id="f-item" name="itemId">' + optionsItems(f.itemId) + '</select></div>';
+    if (ao) h += '<div class="field"><label for="f-amount">Montant vendu dans cette catégorie (F)</label><input type="number" inputmode="decimal" min="1" step="any" id="f-amount" name="amount" value="' + esc(f.amount) + '" placeholder="0" required></div>';
     if (tab === 'removal') h += '<div class="field"><label for="f-kind">Motif</label><select id="f-kind" name="kind">' + db.cfg.kinds.map(function (k) { return '<option value="' + esc(k) + '"' + (f.kind === k ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select></div>';
     var lotMode = !ao && tab === 'deposit' && M('lots') && isLot(f.itemId) && !pointFree(f.pointId);
     if (ao) { }
@@ -637,8 +637,9 @@ function submitEntry() {
       q = shn * (Number(db.settings.lots.size) || 44);
     }
     if (tab === 'sale' && f.amountOnly) {
-      if (!(a > 0)) { toast('Entre le montant versé.'); return; }
-      base.itemId = ''; base.qty = 0; base.amountOnly = true; base.amount = a; base.soldOut = false; db.sales.push(base);
+      if (!(a > 0)) { toast('Entre le montant vendu.'); return; }
+      if (!itemOf(f.itemId)) { toast('Choisis la catégorie de ticket.'); return; }
+      base.itemId = f.itemId; base.qty = 0; base.amountOnly = true; base.amount = a; base.soldOut = false; db.sales.push(base);
       save(); toast('Montant enregistré · ' + pName(f.pointId)); f.amount = ''; f.note = ''; render(false); return;
     }
     if (!(q > 0)) { toast('Entre une quantité supérieure à 0.'); return; }
@@ -677,9 +678,9 @@ function viewPoints() {
     var fl = function (a) { return a.filter(function (x) { return x.pointId === p.id && inRange(x.date, r); }).sort(function (a, b) { return b.date.localeCompare(a.date); }); };
     var sal = fl(db.sales), dep = fl(db.deposits), inv = fl(db.invalids), cst = fl(db.costs);
     var out = '<section class="card"><h2>' + esc(p.name) + ' <span class="mute small">· ' + esc(p.seller || 'sans ' + L('seller').toLowerCase()) + '</span></h2>';
-    if (M('stock')) out += '<p class="small mute" style="margin-bottom:10px">Confiés ' + fnum(s.dep) + ' · vendus ' + fnum(s.sold) + ' · retirés ' + fnum(s.removed) + (s.amtOnly ? ' · dont ' + fmt(s.amtOnly) + ' versés sans quantité (stock non suivi)' : '') + (s.soldOut ? ' · manquants à réclamer <b class="' + missCls(s.missing) + '">' + fnum(s.missing) + ' (' + fmt(s.missingValue) + ')</b>' : ' · encore en vente <b>' + fnum(s.stock) + '</b>') + '</p>';
+    if (M('stock')) out += '<p class="small mute" style="margin-bottom:10px">Confiés ' + fnum(s.dep) + ' · vendus ' + fnum(s.sold) + ' · retirés ' + fnum(s.removed) + (s.amtOnly ? ' · dont ' + fmt(s.amtOnly) + ' notés en montant, sans quantité (stock non suivi)' : '') + (s.soldOut ? ' · manquants à réclamer <b class="' + missCls(s.missing) + '">' + fnum(s.missing) + ' (' + fmt(s.missingValue) + ')</b>' : ' · encore en vente <b>' + fnum(s.stock) + '</b>') + '</p>';
     out += '<h3 style="margin:6px 0">Ventes réalisées</h3>';
-    out += sal.length ? table([['Date'], [esc(L('item'))], ['Qté', 1], ['Montant', 1], ['']], sal.map(function (x) { return [fd(x.date) + (x.soldOut ? ' ⚑' : ''), x.amountOnly ? 'Montant versé' : itn(x.itemId), x.amountOnly ? '–' : fnum(x.qty), fmt(saleAmt(x)), delBtn('sales', x.id)]; }), ['Total', '', fnum(s.sold), fmt(s.ca), '']) : '<p class="mute small">Aucune vente sur la période.</p>';
+    out += sal.length ? table([['Date'], [esc(L('item'))], ['Qté', 1], ['Montant', 1], ['']], sal.map(function (x) { return [fd(x.date) + (x.soldOut ? ' ⚑' : ''), itn(x.itemId) + (x.amountOnly ? ' (montant)' : ''), x.amountOnly ? '–' : fnum(x.qty), fmt(saleAmt(x)), delBtn('sales', x.id)]; }), ['Total', '', fnum(s.sold), fmt(s.ca), '']) : '<p class="mute small">Aucune vente sur la période.</p>';
     if (M('stock')) {
       out += '<details><summary>' + esc(L('deposit')) + ' (' + dep.length + ')</summary>' + (dep.length ? table([['Date'], [esc(L('item'))], ['Qté', 1]].concat(M('lots') ? [[esc(L('production')), 1]] : []).concat([['']]), dep.map(function (x) { return [fd(x.date), itn(x.itemId), fnum(x.qty)].concat(M('lots') ? [fmt(prodCost(x.qty, x.itemId)) + ' (' + sheetsOf(x.qty, x.itemId) + (isLot(x.itemId) ? ' lots)' : ' feuilles)')] : []).concat([delBtn('deposits', x.id)]); })) : '<p class="mute small">Aucun dépôt.</p>') + '</details>';
       out += '<details><summary>' + esc(L('removal')) + ' (' + inv.length + ')</summary>' + (inv.length ? table([['Date'], ['Motif'], ['Qté', 1], ['']], inv.map(function (x) { return [fd(x.date), esc(x.kind), fnum(x.qty), delBtn('invalids', x.id)]; })) : '<p class="mute small">Aucun retrait.</p>') + '</details>';
@@ -745,6 +746,12 @@ function viewReport() {
     row.push('<b class="' + cls(s.net) + '">' + fmt(s.net) + '</b>');
     return row;
   }), tf) + '</section>';
+  if (db.settings.items.length) {
+    var its = db.settings.items, sums = function (pid, iid) { return db.sales.filter(function (x) { return x.pointId === pid && x.itemId === iid && inRange(x.date, r); }).reduce(function (a, x) { return a + saleAmt(x); }, 0); };
+    var colT = its.map(function () { return 0; }), grand = 0;
+    var mrows = db.points.map(function (p) { var tot = 0, cells = its.map(function (it, i) { var v = sums(p.id, it.id); colT[i] += v; tot += v; return fmt(v); }); grand += tot; return [esc(p.name)].concat(cells, ['<b>' + fmt(tot) + '</b>']); });
+    h += '<section class="card"><h2>Montant vendu par ' + esc(L('point').toLowerCase()) + ' et par catégorie</h2>' + table([[esc(L('point'))]].concat(its.map(function (it) { return [esc(it.name), 1]; }), [['Total', 1]]), mrows, ['Total'].concat(colT.map(fmt), [fmt(grand)])) + '</section>';
+  }
   if (M('costs')) {
     var byCat = db.cats.map(function (c) { return [esc(c.name), fmt(db.costs.filter(function (x) { return x.catId === c.id && inRange(x.date, r); }).reduce(function (s, x) { return s + x.amount; }, 0))]; });
     h += '<section class="card"><h2>Coûts par catégorie</h2>' + table([['Catégorie'], ['Total', 1]], byCat, ['Total des charges', fmt(t.costs)]) + '</section>';
@@ -1144,7 +1151,7 @@ function csvCell(x) { x = String(x == null ? '' : x); return /[";\n,]/.test(x) ?
 function buildCsv() {
   var rows = [['Opération', 'Date', L('point'), L('item'), 'Quantité', 'Montant (F)', 'Motif ou note']];
   var tn = function (id) { var t = itemOf(id); return t ? t.name : ''; };
-  db.sales.forEach(function (x) { rows.push(['Vente', x.date, pName(x.pointId), x.amountOnly ? '(montant versé seul)' : tn(x.itemId), x.amountOnly ? '' : x.qty, saleAmt(x), x.note]); });
+  db.sales.forEach(function (x) { rows.push(['Vente', x.date, pName(x.pointId), x.amountOnly ? tn(x.itemId) + ' (montant seul)' : tn(x.itemId), x.amountOnly ? '' : x.qty, saleAmt(x), x.note]); });
   db.deposits.forEach(function (x) { rows.push([L('deposit'), x.date, pName(x.pointId), tn(x.itemId), x.qty, M('lots') ? prodCost(x.qty, x.itemId) : '', x.note || (M('lots') ? 'montant = ' + L('production') : '')]); });
   db.invalids.forEach(function (x) { rows.push([L('removal'), x.date, pName(x.pointId), tn(x.itemId), x.qty, '', x.kind + (x.note ? ' · ' + x.note : '')]); });
   db.costs.forEach(function (x) { var c = catOf(x.catId); rows.push(['Coût · ' + (c ? c.name : '?'), x.date, pName(x.pointId), '', '', x.amount, x.note]); });
